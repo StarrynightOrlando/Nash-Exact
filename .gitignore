@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+/bin/
+/runtime/
+/tmp/
+/result.json
+/SHA256SUMS.txt

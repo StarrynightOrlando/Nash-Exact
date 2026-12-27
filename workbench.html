@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双矩阵精确均衡工具</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#172e35;--dim:#50656c;--paper:#f0f3f1;--teal:#02665e;--mint:#e1f4ec;--line:#d3deda;--amber:#a55d18;--blue:#314e85;--mono:Consolas,"Cascadia Mono",monospace}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif}button,input,textarea,select{font:inherit;color:inherit}button,.button,select{cursor:pointer}button,.button,input,select{border:1px solid #becfca;background:white;border-radius:7px;padding:8px 13px;min-width:0;text-decoration:none}button:hover,.button:hover{background:#e8f4ef;border-color:var(--teal)}button:disabled,select:disabled{opacity:.55;cursor:default}input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.button:focus-visible{outline:3px solid #48ac9c;outline-offset:1px}
+button.primary{color:white;background:var(--teal);font-weight:650;border:1px solid var(--teal);padding-inline:23px}button.primary:hover{background:#004d47}.alt{border:0;background:transparent;color:var(--teal);padding:4px 8px}button.stop{color:#9e371f;background:#fff2ec;border-color:#e4b7a5}
+header{background:#132e35;color:white;border-bottom:3px solid #bb9265}header>div,main{max-width:1516px;margin:auto;padding:21px clamp(14px,3.8vw,60px)}header>div{display:flex;align-items:center;gap:17px}header b{font-size:21px;letter-spacing:1px}header small{color:#9fc6bc;font:12px var(--mono);letter-spacing:2px;display:block;margin-top:3px}header .spacer{flex:1}header button,header button:hover{background:transparent;color:#e3efec;border-color:#517078;font-size:13px}header button:hover{border-color:white}.status{font-size:13px;color:#c3dfda}.dot{display:inline-block;width:7px;height:7px;border-radius:100%;margin-right:7px;background:#67d8af}
+main{padding-top:23px}.banner{display:flex;align-items:center;gap:10px;margin-bottom:16px;color:#41585c;font-size:13px}.banner strong{color:var(--teal);font-weight:600}.columns{display:grid;grid-template-columns:minmax(380px,5fr) minmax(0,7fr);gap:22px;align-items:start}
+section{border:1px solid var(--line);border-radius:12px;background:white;padding:22px 24px;min-width:0;box-shadow:0 2px 6px #143a2f06}section+section{margin-top:16px}
+h1,h2,h3,p{margin:0}h2{font-size:17px;line-height:1.55;font-weight:650}h3{font-size:14px;margin:12px 0 7px}.head{display:flex;align-items:center;gap:10px;margin-bottom:15px}.head h2{flex:1}.head>em{font:14px var(--mono);color:var(--teal);background:var(--mint);border-radius:5px;padding:5px 7px}.head>button{font-size:13px}.tip{font-size:13px;color:var(--dim);line-height:1.65;margin-top:6px;overflow-wrap:anywhere}
+label.caption{font-size:13px;display:block;color:var(--dim);margin:10px 0 5px}input,select{width:100%;font-size:14px;padding-block:9px}textarea{width:100%;height:164px;resize:vertical;display:block;padding:13px;margin:13px 0 6px;background:#f5f8f6;border:1px solid var(--line);border-radius:7px;color:#1c3c42;font:14px/1.55 var(--mono);tab-size:3}textarea[readonly]{color:#49656a;background:#f2f4f4}summary{cursor:pointer;font-size:13px;color:var(--teal);font-weight:500;list-style-position:inside}details{margin-top:12px}details[open] summary{margin-bottom:7px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row>div{flex:1;min-width:0}.row>button{font-size:13px}#fields>.long{flex:2}#fields input{font-family:var(--mono)}.check{display:flex;align-items:center;gap:7px;font-size:13px;margin-top:12px;color:var(--dim)}.check input{width:auto;accent-color:var(--teal)}.actions{display:flex;align-items:center;gap:12px;margin-top:19px}.actions .tip{margin:0 auto 0 0}.warn{margin:11px 0 0;color:#7e4c15;background:#fff4df;padding:11px 13px;font-size:13px;border-radius:7px;border:1px solid #eedcaa}.error{color:#922f1e;background:#fff0ed;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px;border-radius:8px;margin:0 0 14px}
+#output{min-height:655px}.tag{border-radius:20px;padding:4px 11px;background:#eef2f1;color:var(--dim);font-size:12px}.tag[data-state=done]{color:var(--teal);background:var(--mint)}.tag[data-state=error]{color:#9e371f;background:#fbede7}.tag[data-state=running]{color:var(--blue);background:#eaf1ff}.spinner{width:14px;height:14px;border:2px solid #bdd2ca;border-top-color:var(--teal);border-radius:50%;display:inline-block;vertical-align:-2px;margin-right:8px;animation:rotate .85s infinite linear}@keyframes rotate{to{transform:rotate(360deg)}}
+.empty{padding:30px 0 28px}.illustration{max-width:460px;margin:18px auto 34px;display:block}.empty h2{text-align:center;font-size:20px;margin:0 0 10px}.empty p{color:var(--dim);max-width:470px;margin:0 auto;text-align:center}.hintgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:32px}.hintgrid button{text-align:left;padding:13px 16px;border-color:var(--line);background:#f8faf8}.hintgrid button:hover{border-color:var(--teal)}.hintgrid span{display:block;color:var(--dim);font-size:13px}.hintgrid b{color:var(--teal);font-size:14px}
+.line{display:flex;flex-wrap:wrap;gap:7px 17px;align-items:baseline;color:var(--dim);font-size:13px;margin-bottom:11px}.line strong{color:var(--ink)}.kpis{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 16px}.metric{background:#eff7f3;border:1px solid #d5e8df;border-radius:9px;padding:12px 16px;flex:1 1 200px;min-width:0}.metric.wide{flex-basis:100%}.metric small{font-size:13px;color:var(--dim)}.metric b{display:block;line-height:1.23;font-size:32px;color:#075e57;overflow-wrap:anywhere;letter-spacing:-.3px;font-family:var(--mono);margin-top:5px;font-weight:600}.metric b.big{font-size:18px;line-height:1.36;word-break:break-all}.subhead{display:flex;align-items:center;justify-content:space-between;margin-top:20px;gap:6px}.nav{font-size:13px;display:flex;gap:5px;align-items:center}.nav button{padding:4px 9px}.pair{border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:15px}.pairHead{color:var(--ink);font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:13px}.pairHead small{text-align:right;margin-left:auto;font-size:12px;font-weight:400;color:var(--teal)}.axes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.axis{min-width:0;--accent:var(--teal);color:var(--accent)}.axis:nth-child(even){--accent:#925417}.axis>div{font-size:14px;font-weight:600}.axis .pay{display:block;overflow-wrap:anywhere;font-family:var(--mono);line-height:1.5;font-size:16px;color:var(--ink);padding:6px 0 10px}.scroll{max-height:300px;overflow:auto;scrollbar-width:thin;padding-right:6px}.rowbar{margin:4px 0 10px}.rowbar .labels{display:flex;font-size:13px;justify-content:space-between;align-items:baseline;gap:8px}.labels code{text-align:right;color:var(--ink);word-break:break-all}.bar{height:5px;margin-top:4px;background:#e8eeed;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}code,pre{font-family:var(--mono)}pre{font-size:13px;max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f4;border-radius:7px;padding:10px}#download{background:#e6f4ee;border:1px solid #b3d5ca;color:var(--teal);padding:5px 12px;font-size:13px}.tail{margin-top:14px;padding-top:12px;font-size:12px;color:var(--dim);border-top:1px solid var(--line)}.done-note{background:#f0f6f7;padding:15px;border-radius:8px;overflow-wrap:anywhere;font-size:14px}
+tbody td{border-bottom:1px solid var(--line);padding:7px 2px;word-break:break-all}table{width:100%;border-collapse:collapse;font-size:14px}td:first-child{color:var(--dim);width:44%;word-break:normal}footer{text-align:center;padding:20px 10px;color:var(--dim);font-size:12px}
+[hidden]{display:none!important}@media(max-width:940px){.columns{grid-template-columns:1fr}#output{min-height:auto}header .status{display:none}.empty{padding:5px 0}.illustration{height:120px}.banner{align-items:flex-start}}@media(max-width:520px){header>div{gap:9px;padding-block:12px}header b{font-size:16px}header small{font-size:9px}header svg{width:28px}header button{padding:6px 8px;font-size:12px}.banner strong{white-space:nowrap}main{padding-top:15px}section{padding:16px 14px}.row{gap:7px}.hintgrid,.axes{grid-template-columns:1fr}.actions{gap:7px}button.primary{padding:8px 15px}.head{gap:7px}.head #download{padding-inline:8px}.metric b{font-size:25px}.line{gap:3px 10px}.hintgrid{margin-top:20px}.scroll{max-height:190px}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+</style></head>
+<body><header><div>
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#90dbc2" stroke-width="2.2"><path d="M5 5h21v21H5z"/><path d="M14 14h21v21H14z" stroke="#e6c58e"/></g><rect x="14" y="14" width="12" height="12" fill="#c0e8d8"/></svg>
+<div><b>双矩阵精确均衡工具</b><small>EXACT NASH  /  LOCAL</small></div><div class="spacer"></div><span class="status"><i class="dot"></i>本机计算</span><button id="close">停止服务</button></div></header>
+<main><div class="banner"><strong>研究版</strong><span>以有理数精确计算。均衡数指极端均衡对，排除人工原点对。所有输入和结果都保留在本机。</span></div>
+<div class="columns"><div>
+<section><div class="head"><em>01</em><h2>博弈矩阵</h2><button class="alt" id="open">读取文件</button><input id="file" type="file" hidden><button class="alt" id="clear">手动输入</button></div>
+<select id="sample" aria-label="示例博弈"></select><p class="tip" id="about"></p>
+<textarea id="matrix" aria-label="矩阵数据" wrap="off" spellcheck="false" placeholder="2 2&#10;1 0&#10;0 1&#10;&#10;1 0&#10;0 1"></textarea>
+<div class="row"><div id="size" class="tip"></div><button id="source" class="alt" hidden>载入全文编辑</button></div>
+<details><summary>输入格式</summary><p class="tip">首行写行数 m 和列数 n。接着按行填写行玩家矩阵 A，再按行填写列玩家矩阵 B。两张表均为 m × n，元素之间用空格或换行。支持整数、分数和有限小数，允许负值。</p></details>
+</section>
+<section><div class="head"><em>02</em><h2>计算任务</h2></div>
+<label class="caption" for="mode">输出形式</label>
+<select id="mode">
+<option value="slice">抽查极端均衡对</option><option value="count">只计极端均衡对</option>
+<option value="subsets">同时计数极端对与极大均衡子集</option>
+<option value="geometry">分析均衡集合 · 维数、连通分支与各维面数</option>
+<option value="subset">定位一个极大均衡子集</option>
+<option value="inspect">检查结构与选路</option><option value="arcs">最佳反应必要弧与证书</option>
+<option value="factors">导出分块表示</option><option value="all">导出全部极端对 · JSON</option>
+<option value="stream">逐行导出全部极端对 · JSONL</option><option value="products">展开全部极端对与极大子集 · JSON</option>
+</select>
+<div id="fields" class="row"><div class="long"><label for="index" class="caption" id="indexName">起始编号</label><input id="index" inputmode="numeric" value="1"></div>
+<div id="lCount"><label class="caption" for="length">抽查数量</label><input id="length" type="number" min="1" max="1000" value="8"></div>
+<div id="lRow" hidden><label class="caption" for="row">行顶点</label><input id="row" inputmode="numeric" value="1"></div>
+<div id="lCol" hidden><label class="caption" for="col">列顶点</label><input id="col" inputmode="numeric" value="1"></div></div>
+<p class="tip" id="hint"></p>
+<details id="settings"><summary>算法与复核选项</summary>
+<label class="caption" for="method">主算法</label><select id="method"></select>
+<label class="caption" for="check">独立复核</label><select id="check"></select>
+<label class="check"><input type="checkbox" id="optimal"> 精确最小化最大块大小</label>
+<p class="tip">精确分块识别在大矩阵上可能耗时。复核会展开两种方法的完整概率对，适合小样本。采用不同算法时结果次序可能改变。</p></details>
+<div class="warn" id="warning" hidden></div>
+<div class="actions"><button id="go" class="primary">开始计算</button><button class="stop" id="cancel" hidden>停止计算</button><span class="tip" id="timing">等待运行</span></div>
+</section></div>
+<section id="output" aria-live="polite">
+<div class="head"><em>03</em><h2>计算结果</h2><span id="state" class="tag">尚未运行</span><a id="download" download class="button" hidden>下载结果</a></div>
+<div id="message" hidden class="error"></div><div id="body">
+<div class="empty">
+<svg class="illustration" viewBox="0 0 452 160" aria-label="双部图中的完全子图示意图">
+<path fill="#f3f7f5" d="M8 5H444V155H8z"/>
+<g stroke="#c7d8d2" fill="none"><path d="M113 28L339 28M113 28L339 100M113 64L339 133M113 134L339 28M113 134L339 100"/></g>
+<g stroke="#188178" stroke-width="2"><path d="M113 64L339 28M113 64L339 64M113 100L339 28M113 100L339 64"/></g>
+<g fill="#ebf2ed" stroke="#93aea4" stroke-width="2"><circle cx="113" cy="28" r="7"/><circle cx="113" cy="134" r="7"/><circle cx="339" cy="100" r="7"/><circle cx="339" cy="134" r="7"/></g>
+<g fill="#127569"><circle cx="113" cy="64" r="8"/><circle cx="113" cy="100" r="8"/></g><g fill="#a86628"><circle cx="339" cy="28" r="8"/><circle cx="339" cy="64" r="8"/></g>
+<text fill="#45636a" x="31" y="85" font-size="13">行策略</text><text fill="#45636a" x="378" y="85" font-size="13">列策略</text></svg>
+<h2>先计算，再按需展开</h2><p>可以从精确计数开始，再按编号查看概率和收益。对退化博弈，可用极大均衡子集描述连续的解集。</p>
+<div class="hintgrid"><button data-demo="paper75" data-task="slice"><b>复查六阶算例</b><span>查看每一对的概率和原始收益</span></button>
+<button data-demo="w-1-2-15" data-task="subset"><b>查看退化均衡</b><span>比较凸包顶点与子集数量</span></button>
+<button data-demo="facts-b15-n1-t10" data-task="slice" data-index="4924375901"><b>直接抽查第 4,924,375,901 对</b><span>使用共享项计数表定位最后一对</span></button>
+<button data-demo="avoid-128" data-task="subsets"><b>计数极大均衡子集</b><span>用 128 个小块处理相斥博弈</span></button></div>
+</div></div></section></div>
+<footer>本地研究工具 · 编号在界面从 1 开始，JSON 和命令行从 0 开始。停止服务前请下载需要保留的结果。</footer>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const node=(tag,cls='',text='')=>{let e=document.createElement(tag);e.className=cls;e.textContent=String(text);return e}
+const labels={auto:'自动选择',blocks:'带符号分块',scalar:'单共享项',aggregate:'多共享项',rankone:'重叠共享项 · 秩一',shared:'重叠共享项 · 秩二',paths:'路径支持',join:'路径折半',midpoint:'等距收益环',perfect:'完全匹配',frontier:'双侧剪枝 · 自适应',chain:'必要弧路径 · GMP',lrs:'lrsNash · GMP',eee:'独立 EEE-m · GMP',bases:'完整基枚举',clip:'松弛量更新 · GMP'}
+const hints={inspect:'检查维数和可用结构，不展开均衡。',count:'只返回极端均衡对总数。通用算法仍需枚举。',subsets:'返回两种计数。分块法和已认证的非退化结构可免去完整展开。',slice:'界面编号从 1 开始。分块、共享项及环结构可以跳过前面的结果。',subset:'返回两侧载体、凸包顶点数及选中的一对策略。载体是该侧所有策略中可取正概率的行动。',arcs:'对每个行动检验所有使它最优的对方混合。证书含权重和反向见证。',factors:'按区块记录正、负、零松弛下的局部顶点和标号，适用于小块博弈。',all:'展开结果并校验概率和最佳反应。输出以原始收益为准。',stream:'按行写入临时文件，下载后可逐行读取。部分底层算法会先收集全部概率对。',products:'完整展开所有极端对和每个极大子集的两侧凸包顶点。'}
+labels.threshold='单例外阈值'
+labels.opposite='相反门约束'
+labels.coupled='局部块与一条跨块行'
+hints.geometry='同时给出极端对、极大子集、连通分支、孤立均衡、支持组合和不同维度的面数。一般实例需构造相容面的集合。'
+let examples=[],id=null,epoch=0,running=false,preview=null,meta=null
+const summary=$('body'),input=$('matrix'),bignames=['facts-b15-n1-t10','twin-128','avoid-128','threshold-128','nonlocal-128'],modes=['all','products','stream']
+function pretty(z){return String(z).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function size(z){return z>=1048576?(z/1048576).toFixed(2)+' MiB':z>=1024?(z/1024).toFixed(1)+' KiB':z+' B'}
+function err(s){$('message').textContent=s;$('message').hidden=!s}
+async function ask(url,data){
+ let r=await fetch(url,data?{method:'POST',headers:{'X-Local':'1','Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+ let v=await r.json();if(!r.ok)throw Error(v.message||'连接失败');return v
+}
+function showState(state,title){$('state').dataset.state=state;$('state').textContent=title}
+function updateSize(){
+ const p=input.value.trim().split(/\s+/,2),v=p.map(Number)
+ $('size').textContent=p.length===2&&v.every(n=>Number.isSafeInteger(n)&&n>0)?'行 '+v[0]+'　列 '+v[1]+'　·　'+size(new Blob([input.value]).size):'等待完整输入'
+}
+async function loadCase(full=false){
+ let version=++epoch,name=$('sample').value
+ const e=examples.find(v=>v.name===name)
+ $('source').hidden=true;input.readOnly=false;preview=null
+ if(!e){$('about').textContent='使用本机文件或直接粘贴两张矩阵。';input.value='';updateSize();updateMode();return}
+ $('about').textContent=e.description
+ if(e.bytes>48000&&!full){
+   preview=name;input.value=e.label+'\n\n矩阵数据将直接从本机示例载入。\n如需修改，请点击“载入全文编辑”。';input.readOnly=true
+   $('source').hidden=false;$('size').textContent=size(e.bytes)+'   ·   已选择完整数据'
+ }else{
+   let r=await fetch('case/'+name);if(!r.ok)throw Error('无法载入示例')
+   let t=await r.text();if(version!==epoch)return
+   input.value=t;updateSize()
+ }
+ updateMode()
+}
+function updateMode(){
+ const v=$('mode').value,s=v==='subset',c=v==='slice'
+ $('hint').textContent=hints[v];$('fields').hidden=!s&&!c;$('lCount').hidden=!c;$('lRow').hidden=!s;$('lCol').hidden=!s
+ $('indexName').textContent=s?'子集编号':'起始编号'
+ const blocks=v==='factors',noCheck=['inspect','arcs','factors','stream'].includes(v)
+ if(noCheck)$('check').value=''
+ $('check').disabled=noCheck||running
+ if(blocks&&!$('method').dataset.old){$('method').dataset.old=$('method').value;$('method').value='blocks'}
+ if(!blocks&&$('method').dataset.old){$('method').value=$('method').dataset.old;delete $('method').dataset.old}
+ $('method').disabled=running||blocks||v==='arcs'
+ let warn=''
+ if(modes.includes(v)||$('check').value)warn='本次将展开全部概率对。大输出实例可能消耗大量时间、内存或磁盘。'
+ if($('optimal').checked)warn+=' 精确分块识别可能需要扫描许多行列组合。'
+ if(['blocks','bases','eee','lrs','frontier','chain','join','paths'].includes($('method').value)||blocks)warn+=' 强制算法可能进行指数规模搜索。'
+ $('warning').textContent=warn;$('warning').hidden=!warn
+}
+function busy(value){
+ running=value
+ for(let k of ['sample','open','clear','source','mode','optimal','index','row','col','go','length'])$(k).disabled=value
+ input.disabled=value;$('cancel').hidden=!value;updateMode()
+}
+function metric(title,value){
+ let b=node('div',String(value).length>24?'metric wide':'metric');b.append(node('small','',title),node('b',String(value).length>12?'big':'',String(value).length>25?String(value):pretty(value)));return b
+}
+function num(v){let p=String(v).split('/');return Number(p[0])/Number(p[1]||1)}
+function axis(title,w,pay,letter){
+ let z=node('div','axis'),c=w.filter(v=>num(v)>0||String(v)!=='0').length
+ z.append(node('div','',title+' · 支持 '+c+'/'+w.length),node('small','tip','期望收益'),node('code','pay',pay))
+ let t=node('div','scroll')
+ w.forEach((v,j)=>{if(String(v)==='0')return
+ let a=node('div','rowbar'),d=node('div','labels');d.append(node('strong','',letter+(j+1)),node('code','',v))
+ let bg=node('div','bar'),line=node('i');let h=num(v);line.style.width=(isFinite(h)?Math.max(.15,h*100):0)+'%';bg.append(line)
+ a.append(d,bg);t.append(a)})
+ z.append(t);return z
+}
+function pair(z,txt){
+ let p=node('div','pair'),h=node('div','pairHead',txt)
+ h.append(node('small','','✓ 概率与最佳反应已复算'));p.append(h)
+ let a=node('div','axes');a.append(axis('行玩家',z.x,z.row_payoff,'R'),axis('列玩家',z.y,z.column_payoff,'C'));p.append(a);return p
+}
+function entries(data){
+ let p=node('table')
+ for(let [k,v]of data){if(v===undefined||v===null)continue
+  let row=node('tr');row.append(node('td','',k),node('td','',v));p.append(row)}
+ return p
+}
+function render(j){
+ let z=j.result;summary.replaceChildren()
+ const name=labels[z.method]||z.method
+ let h=node('div','line');if(name)h.append(node('strong','',name))
+ if(z.dimensions)h.append(node('span','',z.dimensions.join(' × ')))
+ h.append(node('span','',j.elapsed.toFixed(3)+' 秒（含进程启动）'),node('span','',size(j.size)));summary.append(h)
+ let m=node('div','kpis')
+ if(z.extreme_count!==undefined)m.append(metric('极端均衡对',z.extreme_count))
+ if(z.product_count!==undefined)m.append(metric('极大均衡子集',z.product_count))
+ if(z.arcs||z.verified){
+   let r=[...z.rows,...z.columns]
+   m.append(metric('必要弧',r.reduce((n,a)=>n+a.arcs.length,0)),metric('无法成为最佳反应的行动',r.filter(a=>a.impossible).length))
+ }
+ if(m.childElementCount)summary.append(m)
+ if(z.face_vector){
+   summary.append(node('h3','','均衡集合的结构'),entries([['连通分支',pretty(z.components)],['孤立均衡',pretty(z.isolated)],['正维连通分支',pretty(z.nontrivial_components)],['最大维数',z.dimension],['不同支持组合',pretty(z.support_count)],['非空面总数',pretty(z.face_count)],['欧拉示性数',pretty(z.euler)]]))
+   summary.append(node('p','tip',z.dimension?'存在正维均衡子集，因此均衡点有无穷多个。':'所有均衡点都是孤立的。'))
+   const F=z.face_vector.map(String)
+   if(F.length>1){
+     const title=node('h3','','各维面数'), block=node('div',''),tooltip=node('p','tip','')
+     block.style.cssText='display:flex;align-items:flex-end;gap:0;min-height:110px;border-bottom:1px solid #8da49d;padding-top:8px;'
+     const lg=v=>v==='0'?0:v.length-1+Math.log10(Number(v.substring(0,10))/10**(Math.min(10,v.length)-1))
+     const max=Math.max(...F.map(lg))
+     const explain=i=>{tooltip.textContent=i+' 维面共有 '+pretty(F[i])+' 个'}
+     F.forEach((v,i)=>{
+       const col=node('button');col.title=i+' 维 · '+v
+       col.style.cssText='min-width:0;flex:1;border:0;border-radius:1px;padding:0;min-height:2px;background:'+(i===0?'#976128':'#188679')+';height:'+(v==='0'?0:5+96*(.2+lg(v))/(.2+max))+'px;'+(F.length<60?'margin:0 2px;':'')
+       col.onmouseenter=col.onfocus=col.onclick=()=>explain(i)
+       block.append(col)
+     })
+     explain(0)
+     const numbers=node('details');numbers.append(node('summary','','查看精确面数表'),entries(F.map((v,i)=>[i+' 维',v])))
+     summary.append(title,block,tooltip,node('p','tip','横轴从 0 维到 '+z.dimension+' 维。高度按对数显示，点按竖条可查精确值。'),numbers)
+   }
+ }
+ if(['count','subsets','geometry'].includes(j.mode)&&z.supports_direct_index){
+   const bar=node('div','row')
+   const jump=(t,v,n)=>{let b=node('button','',t);bar.append(b)
+    b.onclick=()=>{$('index').value=String(n);$('length').value='1';$('row').value='1';$('col').value='1';$('mode').value=v;updateMode();run()}}
+   jump('查看第一对','slice',1)
+   if(BigInt(z.extreme_count)>1n)jump('查看最后一对','slice',z.extreme_count)
+   if(z.product_count!==undefined&&z.subset_count_without_expansion)jump('查看最后一个子集','subset',z.product_count)
+   summary.append(bar)
+   const invalidate=()=>bar.remove()
+   for(let k of ['sample','open','clear','method','matrix'])$(k).addEventListener(k==='open'||k==='clear'?'click':k==='matrix'?'input':'change',invalidate,{once:true})
+ }
+ if(z.large)summary.append(node('p','done-note','已完整计算。结果较大，请下载文件查看。'))
+ if(z.cross_check)summary.append(node('div','done-note','✓ 与 '+labels[z.cross_check.method]+' 的完整精确概率对一致，共 '+pretty(z.cross_check.pairs)+' 对。'))
+ if(z.subset){
+  const u=z.subset
+  summary.append(node('h3','','第 '+pretty(BigInt(u.index)+1n)+' 个极大均衡子集'),entries([['行载体',u.rows.map(v=>'R'+(v+1)).join('  ')],['列载体',u.columns.map(v=>'C'+(v+1)).join('  ')],['行侧凸包顶点',pretty(u.X_sizes)],['列侧凸包顶点',pretty(u.Y_sizes)]]),
+  node('p','tip','两侧凸包的笛卡尔积组成该子集。下方是一对选中的极端策略。'))
+ }
+ if(z.example){summary.append(node('h3','',' '),pair(z.example,'行顶点 '+pretty(BigInt(z.subset.X_index)+1n)+'　列顶点 '+pretty(BigInt(z.subset.Y_index)+1n)))}
+ if(z.extreme_pairs){
+  const data=z.extreme_pairs
+  if(!data.length)summary.append(node('div','done-note','起始编号大于均衡对总数。请调低编号。'))
+  else{
+   let q=0
+   let top=node('div','subhead'),title=node('h3','','查看概率与收益'),nav=node('div','nav'),slot=node('div')
+   const left=node('button','','上一对'),label=node('span'),right=node('button','','下一对')
+   nav.append(left,label,right);top.append(title,nav);summary.append(top,slot)
+   function show(){let w=data[q];left.disabled=!q;right.disabled=q===data.length-1
+     label.textContent=(q+1)+' / '+data.length
+     slot.replaceChildren(pair(w,'第 '+pretty(BigInt(w.index)+1n)+' 对'))
+   }
+   left.onclick=()=>{q--;show()};right.onclick=()=>{q++;show()};show()
+   summary.append(node('p','tip','仅列出严格正概率。条形长度仅供阅读，概率和收益以分数或整数为准。'))
+  }
+ }
+ if(z.method){
+   let info=entries([['最大块大小',z.block_width!==undefined?z.block_width+(z.optimal_block_width?' · 已证最小':' · 当前分解'):undefined],
+     ['块数',z.method==='blocks'?z.blocks:undefined],['普通路径数',z.paths],['完整环数',z.cycles],['共享秩',z.rank],['整格高度',z.height],
+     ['候选支持组合',z.patterns],['非退化性',z.nondegeneracy_certified?'已取得充分证书':'本次未作判定'],
+     ['按编号定位',z.supports_direct_index?'可跳过前面的输出':'按顺序遍历'],['子集计数',z.subset_count_without_expansion?'可不展开全部极端对':'需要先求全部极端对']])
+   let details=node('details');details.open=j.mode==='inspect'||j.mode==='count'||j.mode==='subsets'
+   details.append(node('summary','','算法与结构信息'),info);summary.append(details)
+ }
+ if(!z.large&&j.mode!=='stream'){
+   let d=node('details'),raw=JSON.stringify(z,null,2)
+   d.append(node('summary','','原始记录预览'),node('pre','',raw.slice(0,20000)+(raw.length>20000?'\n… 请下载完整文件。':'')));summary.append(d)
+ }
+ summary.append(node('div','tail','结果对应上次已完成的计算。更改输入后请再次运行。下载文件保留分数、完整整数和从 0 开始的编号。'))
+}
+
+function errorZh(s){
+ const dict=[['select a different cross-check method','复核算法与主算法相同，请选择另一种。'],['out of range','编号超过了有效范围。'],['input dimensions or payoff count','请核对维数和收益个数，两张收益表各有 m × n 个元素。'],['missing dimensions','首行缺少 m 和 n。'],['requires a square game','此方法要求方阵。'],['degenerate','当前方法要求非退化，请使用自动选择。'],['31-bit','清分母后数值超出此后端上限，请使用全基或其他精确算法。']]
+ for(let [a,b] of dict)if(s.includes(a))return b+'\n'+s
+ return s.slice(-800)
+}
+async function run(){
+ if(running)return
+ let mode=$('mode').value,method=$('method').value,check=$('check').value
+ let a={mode,method,check,example:preview||'',text:preview?'':input.value,optimal:$('optimal').checked}
+ for(let k of ['index','length','row','col'])a[k]=$(k).value.trim()
+ if(bignames.includes($('sample').value)&&(modes.includes(mode)||check)&&
+    !confirm('此样例可能有海量输出，完整展开可能耗尽本机内存或磁盘。继续完整枚举吗？'))return
+ err('');busy(true);$('download').hidden=true
+ showState('running','计算中');summary.replaceChildren(node('p','done-note','正在读取矩阵并计算…'))
+ const t=performance.now();let timer=setInterval(()=>{$('timing').textContent=((performance.now()-t)/1000).toFixed(1)+' 秒'},200)
+ try{
+   const job=await ask('run',a);id=job.id
+   while(true){
+     let q=await ask('status/'+id)
+     if(q.state!=='running'){
+      clearInterval(timer);$('timing').textContent='用时 '+q.elapsed.toFixed(3)+' 秒'
+      if(q.state==='done'){
+        showState('done','已完成');$('download').href='file/'+id;$('download').hidden=false;render(q)
+      }else if(q.state==='cancelled'){showState('','已停止');summary.textContent='本次计算已停止。'}
+      else throw Error(errorZh(q.message||'计算失败'))
+      break
+     }
+     if(q.size>100000)summary.textContent='正在计算，已写入 '+size(q.size)+'。'
+     await new Promise(resolve=>setTimeout(resolve,240))
+   }
+ }catch(e){summary.replaceChildren();showState('error','未完成');err(e.message);$('timing').textContent='未完成'}
+ finally{clearInterval(timer);busy(false);id=null}
+ if(window.innerWidth<=940)$('output').scrollIntoView({block:'start'})
+}
+$('sample').onchange=()=>{loadCase().catch(e=>err(e.message));$('index').value='1'}
+$('open').onclick=()=>$('file').click()
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return
+ await loadManual();input.value=await f.text();$('about').textContent=f.name;updateSize();e.target.value=''}
+$('source').onclick=()=>loadCase(true)
+async function loadManual(){$('sample').value='';await loadCase();input.focus()}
+$('clear').onclick=loadManual
+input.oninput=()=>{preview=null;$('sample').value='';$('about').textContent='已编辑矩阵。';updateSize()}
+for(let id of ['mode','method','check','optimal'])$(id).onchange=()=>{updateMode();if(id==='mode')$('index').value='1'}
+$('go').onclick=run
+$('cancel').onclick=async()=>{if(id)await ask('cancel',{id})}
+$('close').onclick=async()=>{
+ if(!confirm('将结束本机服务、停止正在进行的计算，并清理本次会话的临时输出。已下载的文件会保留。'))return
+ await ask('close',{})
+ document.querySelector('main').replaceChildren(node('p','done-note','本机服务已停止。可以关闭此页。'));$('close').disabled=true
+}
+for(let b of document.querySelectorAll('[data-demo]')){
+ b.onclick=async()=>{$('sample').value=b.dataset.demo;$('mode').value=b.dataset.task;$('index').value=b.dataset.index||'1'
+   $('method').value='auto';$('check').value='';await loadCase();run()}
+}
+async function start(){
+ meta=await ask('meta');examples=meta.examples
+ $('sample').add(new Option('自定义输入',''))
+ for(let z of examples)$('sample').add(new Option(z.label,z.name))
+ $('check').add(new Option('关闭独立复核',''))
+ for(let k of meta.methods){
+   $('method').add(new Option(labels[k]||k,k))
+   if(k!=='auto')$('check').add(new Option(labels[k]||k,k))
+ }
+ $('sample').value='paper75';await loadCase()
+}
+start().catch(e=>err('未能连接本机求解器。请通过启动程序打开。 '+e.message))
+</script></body></html>
