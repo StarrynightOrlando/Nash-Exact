@@ -1,0 +1,37 @@
+name: Publish Nash-Exact v0.1.0-alpha
+on:
+  push:
+    branches:
+      - distribution/v0.1.0-alpha
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'StarrynightOrlando/Nash-Exact' && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Assemble the tested archives and verify both checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --no-tags --depth=1 "https://github.com/StarrynightOrlando/Nash-Exact.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          cd distribution
+          cat Nash-Exact-v0.1.0-alpha-Win64.zip.001 Nash-Exact-v0.1.0-alpha-Win64.zip.002 > Nash-Exact-v0.1.0-alpha-Win64.zip
+          sha256sum -c SHA256SUMS.txt
+          unzip -tq Nash-Exact-v0.1.0-alpha-Win64.zip
+          unzip -tq Nash-Exact-v0.1.0-alpha-source.zip
+      - name: Publish the pre-release against the verified source commit
+        working-directory: distribution
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0-alpha --repo "StarrynightOrlando/Nash-Exact" \
+            --target "25bbdcc96c902f3ab8cf13e919b8c328524e7a97" --prerelease \
+            --title "Nash-Exact v0.1.0-alpha — Research preview" \
+            --notes-file NOTES.md \
+            Nash-Exact-v0.1.0-alpha-Win64.zip Nash-Exact-v0.1.0-alpha-source.zip SHA256SUMS.txt

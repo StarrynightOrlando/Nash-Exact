@@ -1,0 +1,2 @@
+63e50d4fc4c77e39ef2418fa15423328d66e9519808c569b61de115b30115dcb  Nash-Exact-v0.1.0-alpha-Win64.zip
+2ef874b240ce2ffa8c5632e658bf491ea23cec0327f658c79caa6f81fcf2c94a  Nash-Exact-v0.1.0-alpha-source.zip
